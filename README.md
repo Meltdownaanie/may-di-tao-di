@@ -1,10 +1,8 @@
 # May di tao di
 
-A drinking card game for one shared phone, played with a 52-card deck.
+Two drinking games for one shared phone. Play at https://meltdownaanie.github.io/may-di-tao-di/
 
-- Tap the deck to flip the first card and start.
-- Guess whether the next card is higher or lower, then red or black, alternating every card.
-- Wrong: take 1 sip and guess again. Correct: pass the phone. The same rank counts as wrong.
-- 2 is lowest, A is highest. The game ends when the last card is flipped.
+- **Croc bite** (`croc/`): take turns pressing the crocodile's teeth. One hidden tooth makes it bite. It also fakes bites to scare you, then resets by itself.
+- **High low, red black** (`cards/`): guess the next card until the 52-card deck runs out. Wrong takes 1 sip and guesses again, correct passes the phone.
 
-The whole game is one file, `index.html`, with no build step. Open it in a browser to play.
+`index.html` is the game menu. Every page is a single file with no build step.

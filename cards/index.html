@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>High low, red black | May di tao di</title>
+<meta name="description" content="A drinking card game for one shared phone. Guess higher or lower, then red or black, until the deck runs out.">
+<meta property="og:title" content="High low, red black">
+<meta property="og:description" content="A drinking card game for one shared phone. Guess higher or lower, then red or black, until the deck runs out.">
+<meta property="og:type" content="website">
+<meta name="claude:search" content="A drinking card game for one shared phone, played with a standard 52-card deck. Tap the deck to start, then guess whether the next card is higher or lower, then red or black, taking turns until the deck runs out. A wrong guess is a sip and a splash of rising beer that gets heavier with every miss in a row. Big two-colour halves to tap, one card pile in the middle. Also known as high low red black, higher or lower, red or black, party game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d5a42">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Bungee&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1a1410;--paper:#fffaf0;--green:#0d5a42;--deep:#08402f;--gold:#f9b826;--red:#cf2337;--big:Bungee,"Be Vietnam Pro",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;height:100dvh;margin:0;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:var(--green);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:var(--big);font-weight:400;line-height:1.2;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:-5px;box-shadow:inset 0 0 0 3px var(--ink)}
+.main{background:var(--gold);color:var(--ink);font-family:var(--big);font-size:20px;border-radius:12px;padding:12px 24px;width:100%;box-shadow:0 5px 0 #b87d06}
+.main:active{transform:translateY(3px);box-shadow:0 2px 0 #b87d06}
+@media (prefers-reduced-motion:reduce){#fx u{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#game{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden;background:var(--paper)}
+#game header{display:flex;align-items:center;gap:12px;box-sizing:content-box;height:74px;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+#game header div{flex:1}
+#ask{font:800 clamp(18px,5.4vw,30px)/1.35 "Be Vietnam Pro",system-ui,sans-serif}
+#band{height:78px;display:flex;align-items:center;gap:12px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:#eee3cc;line-height:1.25;overflow:hidden}
+#band svg{height:58px;width:45px;flex:none}
+#band b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:800;font-size:clamp(17px,4.6vw,24px);overflow-wrap:anywhere}
+#band small{display:block;font-size:14px}
+#band.sip{background:var(--ink);color:#fff}
+#band.new{animation:pop .3s}
+@keyframes pop{from{transform:scale(.94)}}
+#left{text-align:center;font-weight:600;font-size:13px;line-height:1.2}
+#left b{display:block;font:400 24px/1.1 var(--big)}
+.ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--ink);color:#fff}
+#game header svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#again svg{display:none}
+@media(max-width:600px){#game header{gap:10px}#again span{display:none}#again svg{display:block}#game header #again{width:44px;padding:0;display:grid;place-items:center}}
+#again{background:var(--ink);color:#fff;border-radius:10px;padding:0 14px;font-weight:600}
+#stage{position:relative;overflow:hidden;container-type:size;background:var(--ink)}
+.half{position:absolute;display:flex;justify-content:center;font-family:var(--big);font-size:clamp(18px,min(8cqw,9cqh),44px);line-height:1.2;padding:6cqh 8px}
+.half.off{filter:brightness(.6) saturate(.6)}
+.hilo .half{left:0;width:100%;height:50%}
+.hilo .a{animation:ft .25s;top:0;background:var(--gold);align-items:flex-start}
+.hilo .b{animation:fb .25s;bottom:0;background:var(--green);color:#fff;align-items:flex-end;padding-bottom:calc(4cqh + var(--safe))}
+.start .a{inset:0;background:var(--green);color:#fff;align-items:flex-end}
+.start .a{padding-bottom:calc(6cqh + var(--safe))}
+.start .b{display:none}
+.color .half{top:0;height:100%;width:50%;align-items:flex-end;color:#fff;padding-bottom:calc(5cqh + var(--safe))}
+.color .a{animation:fl .25s;left:0;background:var(--red)}
+.color .b{animation:fr .25s;right:0;background:var(--ink)}
+@keyframes ft{from{transform:translateY(-100%)}}@keyframes fb{from{transform:translateY(100%)}}@keyframes fl{from{transform:translateX(-100%)}}@keyframes fr{from{transform:translateX(100%)}}
+#stage>*{--h:min(46cqh,57cqw,300px);--sc:.62;--px:-88%;--dx:0px;--out:62%;--safe:env(safe-area-inset-bottom,0px)}
+/* điện thoại dọc: bài to hơn, xấp lệch phải nhường chỗ cho lá trước */
+@container (max-width:560px) and (min-height:380px){#stage>*{--h:min(50cqh,75cqw);--sc:.5;--px:-79%;--dx:8cqw;--out:26%}}
+#cards{position:absolute;left:50%;top:50%;height:var(--h);width:calc(var(--h)*.7);transform:translate(-50%,-50%);transition:left .45s ease-in-out;pointer-events:none;perspective:1100px}
+#cards:has(.prev,.aside){left:calc(50% + var(--dx))}
+/* hiệu ứng đúng/sai: --l là mức nặng 1-5, --s là độ rung */
+#cards.hop{animation:hop .45s}
+@keyframes hop{40%{margin-top:-22px}75%{margin-top:3px}}
+#stage.shake,#game.shake>*{animation:shake calc(.3s + var(--l)*.09s) linear}
+@keyframes shake{12%{translate:calc(var(--s)*-1) 0}28%{translate:var(--s) calc(var(--s)*-.4)}44%{translate:calc(var(--s)*-.8) 0}60%{translate:calc(var(--s)*.6) calc(var(--s)*-.25)}78%{translate:calc(var(--s)*-.3) 0}}
+.top.slam{animation:slam .4s cubic-bezier(.3,0,.2,1)}
+@keyframes slam{from{transform:scale(1.35) rotate(5deg)}60%{transform:scale(.95)}}
+.twin .top .face,.twin .prev .face{box-shadow:0 0 0 calc(var(--h)*.03) var(--red),0 0 0 calc(var(--h)*.045) #fff}
+#beer,#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#beer i{will-change:transform;position:absolute;left:0;right:0;bottom:0;height:calc(6% + var(--l)*18%);background:linear-gradient(#ffd257,#ee9a10);animation:beer calc(1s + var(--l)*.16s) both}
+#beer i::before{content:"";position:absolute;left:0;right:0;top:-16px;height:34px;background:radial-gradient(circle at 17px 20px,#fff8e2 19px,#0000 20px) 0 0/34px 40px}
+@keyframes beer{from{transform:translateY(calc(100% + 40px))}30%{transform:none}65%{transform:translateY(2%)}to{transform:translateY(calc(100% + 40px))}}
+#fx b{position:absolute;left:50%;top:calc(50% + var(--h)*.36);translate:-50% -50%;rotate:-7deg;padding:.08em .4em;border:5px solid #fff;border-radius:14px;white-space:nowrap;color:#fff;background:var(--red);text-transform:uppercase;font:800 calc(clamp(30px,min(10cqw,13cqh),64px)*(1 + var(--l)*.09))/1.35 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 6px 0 #0005;animation:stamp calc(.95s + var(--l)*.13s) both}
+#fx .ok{background:#fff;color:var(--green);border-color:var(--green);rotate:4deg}
+@keyframes stamp{from{transform:scale(2.4);opacity:0}18%{transform:scale(.94);opacity:1}26%{transform:none}78%{transform:none;opacity:1}to{transform:translateY(-14px);opacity:0}}
+#fx u{position:absolute;left:50%;top:50%;width:var(--z);height:var(--z);margin:calc(var(--z)/-2);animation:burst .9s cubic-bezier(.1,.7,.4,1) both}
+#fx u svg{display:block;fill:var(--c);stroke:#fff;stroke-width:1.5;paint-order:stroke}
+#fx .drop{background:#ffd257;border:2px solid #fff8e2;border-radius:50% 50% 50% 0}
+@keyframes burst{from{transform:none;opacity:1}65%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.card{position:absolute;inset:0;transform-style:preserve-3d}
+/* --n: số lá còn trong xấp, xấp vẽ mỏng cho gọn, mỗi lá rút đi vẫn vơi một chút */
+.deck::before{content:"";position:absolute;left:0;right:0;top:50%;height:calc(var(--h)*(.5 + var(--n)*.0009));border-radius:0 0 calc(var(--h)*.055) calc(var(--h)*.055);background:repeating-linear-gradient(#fff 0 2px,#a89f90 2px 3px);box-shadow:0 4px 5px #0004;transition:height .3s}
+.fly{animation:fly .7s cubic-bezier(.35,0,.3,1) both;will-change:transform}
+@keyframes fly{0%{transform:rotateY(180deg);z-index:0}38%{transform:translateX(var(--out)) rotateY(180deg);z-index:0}39%{z-index:9}70%{transform:translate(calc(var(--out)*.55),-7%) rotateY(70deg) scale(1.06);z-index:9}100%{transform:none;z-index:9}}
+.top{z-index:5}
+.prev{transform:translateX(var(--px)) scale(var(--sc));z-index:2}
+.top.aside{transform:translateX(var(--px)) scale(var(--sc));transition:transform .45s ease-in-out}
+.prev.gone{opacity:0;transition:opacity .25s}
+#cards p{position:absolute;left:calc(50% + var(--px));top:calc(50% + var(--h)*var(--sc)*.5 + 6px);width:max-content;transform:translateX(-50%);margin:0;text-align:center;color:#fff;font-weight:600;font-size:14px;line-height:1.2}
+.face{position:absolute;inset:0;border-radius:calc(var(--h)*.055);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;box-shadow:0 0 0 1px #1a141030,0 3px 5px #0003;color:var(--ink)}
+.face.r{color:var(--red)}
+.face b{position:absolute;top:4%;left:8%;font:800 calc(var(--h)*.2)/1 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:-.04em}
+.face b+b{top:auto;left:auto;bottom:4%;right:8%;transform:rotate(180deg)}
+.face svg{position:absolute;left:50%;top:50%;width:56%;transform:translate(-50%,-50%);fill:currentColor}
+.deck .rear{transform:none}
+.rear{transform:rotateY(180deg);background:repeating-conic-gradient(#fff 0 25%,var(--red) 0 50%) 0 0/calc(var(--h)*.1) calc(var(--h)*.1);border:calc(var(--h)*.035) solid #fff}
+@media(max-height:560px){#game header{height:56px}.main{padding-block:6px;min-height:44px}#band{height:52px}#band svg{height:42px}}
+@media(max-width:350px){#game header{gap:6px;padding-inline:10px}#game header #ask{font-size:16px}#again{padding:0 10px}}
+/* điện thoại ngang: câu hỏi và kết quả nằm chung một hàng */
+@media(max-height:480px) and (min-width:560px){#game{grid-template:calc(56px + env(safe-area-inset-top,0px)) minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}#stage{grid-column:1/-1}#band{height:100%;padding-top:env(safe-area-inset-top,0px)}#ask{font-size:18px}#band b{font-size:17px}#end>svg{display:none}}
+</style>
+<main id="game">
+  <header><a class="ic" href="../" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><div><h2 id="ask"></h2></div><span id="left"></span><button id="again" aria-label="Restart"><span>Restart</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.300-5.200M5 4v4.500h4.500"/></svg></button></header>
+  <div id="band" role="status"></div>
+  <section id="stage">
+    <button class="half a" id="ga"></button><button class="half b" id="gb"></button>
+    <div id="beer" aria-hidden="true"></div><div id="cards"></div><div id="fx" aria-hidden="true"></div>
+  </section>
+</main>
+
+<style>
+#end{min-height:100%;color:#fff;max-width:640px;margin:auto;padding:max(32px,env(safe-area-inset-top,0px)) 20px max(32px,env(safe-area-inset-bottom,0px));display:grid;align-content:center;gap:24px}
+#end h1{line-height:1.3;font-size:clamp(32px,8vw,48px);overflow-wrap:anywhere}
+#end>svg{height:170px;justify-self:center}
+#end dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#end dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+#end dd{margin:0;font:400 clamp(32px,10vw,48px)/1.2 var(--big);color:var(--gold)}
+#end dt{font-weight:600;font-size:15px;line-height:1.35}
+</style>
+<main id="end" hidden></main>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='high-low-red-black';
+const RANK=['2','3','4','5','6','7','8','9','10','J','Q','K','A'], SUIT=['spades','clubs','diamonds','hearts'];
+const PATH=['M12 2C17 7 21 10 21 14.2 21 17 19 18.8 16.7 18.8 15 18.8 13.6 18 12.9 16.8 13 19 13.8 20.8 15.2 22H8.8C10.2 20.8 11 19 11.1 16.8 10.4 18 9 18.8 7.3 18.8 5 18.8 3 17 3 14.2 3 10 7 7 12 2z',
+'M12 2a4.8 4.8 0 0 1 4.2 7.1A4.8 4.8 0 1 1 13 16.6C13.2 19 14 20.8 15.4 22H8.6C10 20.8 10.8 19 11 16.6A4.8 4.8 0 1 1 7.8 9.1 4.8 4.8 0 0 1 12 2z',
+'M12 1.5 20 12 12 22.5 4 12z',
+'M12 21.5C5 15.5 2 12 2 8 2 5 4.2 3 6.8 3 9 3 11 4.3 12 6.3 13 4.3 15 3 17.2 3 19.8 3 22 5 22 8 22 12 19 15.5 12 21.5z'];
+const suit=s=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[s]}"/></svg>`;
+
+// ---- luật chơi: lá bài là số 0-51, chất = c/13, số = c%13 ----
+const red=c=>c>=26, name=c=>RANK[c%13]+' of '+SUIT[c/13|0];
+const val=c=>c%13; // 2 thấp nhất, A cao nhất
+const kind=S=>S.step%2?'color':'hilo';
+function shuffle(){const d=[...Array(52).keys()];for(let i=51;i>0;i--){const r=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[d[i],d[r]]=[d[r],d[i]]}return d}
+// on: đã lật lá đầu tiên chưa
+const newGame=()=>({deck:shuffle(),on:false,step:0,sips:0,miss:0,hit:0,maxMiss:0,maxHit:0,msg:null});
+// miss, hit: số lần sai, đúng liên tiếp tính đến lá này
+function guess(S,g){
+  if(!S.on||S.step>50)return;
+  const c=S.deck[S.step+1],d=val(c)-val(S.deck[S.step]),hl=kind(S)==='hilo';
+  const tie=hl&&d===0,ok=hl?!tie&&(d>0)===(g==='a'):red(c)===(g==='a');
+  if(ok){S.hit++;S.miss=0}else{S.sips++;S.miss++;S.hit=0}
+  S.maxMiss=Math.max(S.maxMiss,S.miss);S.maxHit=Math.max(S.maxHit,S.hit);
+  S.step++;
+  const end=S.step>50;
+  // mức nặng: sai liền lần thứ mấy, trùng lá cộng thêm 2, tối đa 5
+  const lvl=ok?0:Math.min(5,S.miss+(tie?2:0));
+  S.msg={ok,tie,lvl,t:ok?(end?'Correct!':'Correct! Pass the phone'):tie?'Same rank! Take 1 sip':'Wrong, take 1 sip',
+    w:`${name(c)}. `+(end?'Deck finished!':ok?"Next player's turn.":S.miss>1?`${S.miss} wrong in a row.`:'Guess again.')};
+}
+// ---- hết phần luật ----
+
+let S=newGame();
+const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const glass=(lvl,id)=>`<defs><clipPath id="${id}"><path d="M32 22H168L149 238Q148 246 140 246H60Q52 246 51 238Z"/></clipPath><linearGradient id="${id}g" x2="0" y2="1"><stop stop-color="#ffd257"/><stop offset="1" stop-color="#ee9a10"/></linearGradient></defs>
+<path d="M24 14H176L156 240Q155 254 140 254H60Q45 254 44 240Z" fill="#a9dcc4"/><g clip-path="url(#${id})"><path d="M0 0H200V260H0Z" fill="#d8f1e3"/><rect y="${lvl}" width="200" height="260" fill="url(#${id}g)"/>
+${lvl<200?`<g fill="#fff8e2"><rect y="${lvl-8}" width="200" height="20"/>${[36,62,92,120,146,168].map((x,i)=>`<circle cx="${x}" cy="${lvl+(i%2?-10:2)}" r="${i%2?18:16}"/>`).join('')}</g><g fill="#fff6">${[[70,210,4],[90,170,3],[118,200,5],[130,150,3],[78,130,4],[108,120,3]].filter(b=>b[1]>lvl+30).map(b=>`<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}"/>`).join('')}</g>`:''}
+<path d="M140 0H200V260H122Z" fill="#7a3c0026"/></g><path d="M48 34 62 226" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/><ellipse cx="150" cy="70" rx="4" ry="6" fill="#fff9"/><ellipse cx="96" cy="235" rx="5" ry="3" fill="#fff9"/>`;
+const faceIn=c=>`<b>${RANK[c%13]}</b><b aria-hidden="true">${RANK[c%13]}</b>${suit(c/13|0)}`;
+const card=(c,cls)=>`<div class="card ${cls}"><div class="face ${red(c)?'r':''}">${faceIn(c)}</div><div class="face rear"></div></div>`;
+const rest=()=>S.on?51-S.step:52;
+const pile=()=>(rest()?`<div class="card deck" style="--n:${rest()}"><div class="face rear"></div></div>`:'')
+  +(S.on&&S.step?card(S.deck[S.step-1],'prev')+'<p>Previous</p>':'')+(S.on?card(S.deck[S.step],'top'):'');
+function drawBand(S,fresh){
+  const m=S.msg,b=$('band'),sip=m&&!m.ok;
+  b.className=(sip?'sip ':'')+(fresh?'new':'');
+  b.innerHTML=`<svg viewBox="0 0 200 260" aria-hidden="true">${glass(sip?62:230,'gs')}</svg><div><b>${m?m.t:S.on?'Make your guess':'52 cards, shuffled'}</b><small>${m?m.w:S.on?name(S.deck[0])+'.':''}</small></div>`;
+}
+function drawGame(fresh){
+  const k=S.on?kind(S):'start',over=S.step>50;
+  $('ask').textContent=!S.on?'High low, red black':over?'Deck finished':k==='hilo'?`Higher or lower than ${RANK[S.deck[S.step]%13]}?`:'Red or black?';
+  $('left').innerHTML=`<b>${rest()}</b>cards left`;
+  if(!over){$('stage').className=k;$('ga').textContent=!S.on?'Tap to flip':k==='hilo'?'Higher':'Red';$('gb').textContent=k==='hilo'?'Lower':'Black'}
+  for(const g of'ab')$('g'+g).classList.toggle('off',over);
+  $('cards').innerHTML=pile();$('cards').className=S.msg?.tie?'twin':'';
+  drawBand(S,fresh);
+  clearFx();if(fresh&&S.msg)playFx(S);
+}
+let fxT;
+function clearFx(){clearTimeout(fxT);$('fx').innerHTML=$('beer').innerHTML='';$('game').classList.remove('shake');$('stage').classList.remove('shake')}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function burst(n,far,cell){
+  return Array.from({length:n},(_,i)=>{const a=(i+rnd(0,.8))/n*Math.PI*2,d=far*rnd(.6,1);return cell(i,`--x:${Math.cos(a)*d|0}px;--y:${Math.sin(a)*d|0}px;--r:${rnd(-200,200)|0}deg;`)}).join('');
+}
+// rung máy theo mức nặng (Android; iPhone không hỗ trợ)
+function buzz(l){try{navigator.vibrate?.(l?Array.from({length:l*2-1},(_,i)=>i%2?50:60+l*25):25)}catch{}}
+function playFx(S){
+  buzz(S.msg.lvl);
+  const m=S.msg,l=m.lvl,far=Math.max(170,Math.min($('stage').clientWidth,$('stage').clientHeight)*.55);
+  $('fx').style.setProperty('--l',l);
+  if(m.ok){
+    $('cards').classList.add('hop');
+    $('fx').innerHTML=burst(16,far,(i,v)=>`<u style="${v}--z:${rnd(26,46)|0}px;--c:${i%4>1?'var(--red)':'var(--ink)'}">${suit(i%4)}</u>`)+'<b class="ok">Correct!</b>';
+  }else{
+    const box=l>2?$('game'):$('stage');
+    box.style.setProperty('--l',l);box.style.setProperty('--s',2+l*4+'px');box.classList.add('shake');
+    if(l>1)$('cards').querySelector('.top').classList.add('slam');
+    $('beer').innerHTML=`<i style="--l:${l}"></i>`;
+    $('fx').innerHTML=burst(l*7,far*(.7+l*.12),(i,v)=>`<u class="drop" style="${v}--z:${rnd(8,12+l*4)|0}px"></u>`)+`<b>${m.tie?'Same!':S.miss>1?'Wrong x'+S.miss:'Wrong!'}</b>`;
+  }
+  fxT=setTimeout(clearFx,1050+l*170);
+}
+let busy=false;
+function pick(g){
+  if(busy||S.step>50)return;
+  const G=S,first=!S.on;
+  busy=true;clearFx();
+  if(first)S.on=true;else guess(S,g);
+  save();
+  const box=$('cards');box.className='';
+  if(!first){
+    $('g'+(g==='a'?'b':'a')).classList.add('off');
+    box.querySelector('.prev')?.classList.add('gone');
+    box.querySelector('.top').classList.add('aside');
+  }
+  // lá vừa rút rời khỏi xấp: xấp mỏng đi một lá, lá cuối thì hết xấp
+  const dk=box.querySelector('.deck');
+  if(rest())dk.style.setProperty('--n',rest());else dk.remove();
+  $('left').firstElementChild.textContent=rest();
+  box.insertAdjacentHTML('beforeend',card(S.deck[S.step],'fly'));
+  // G!==S nghĩa là đã bấm Restart giữa lúc lật
+  setTimeout(()=>{
+    if(S!==G)return;
+    drawGame(true);
+    // khoá ngắn để không bấm trúng hai lần khi câu hỏi vừa đổi
+    setTimeout(()=>{if(S!==G)return;busy=false;if(S.step>50)draw()},S.step>50?2000:300+(S.msg?.lvl||0)*70);
+  },700);
+}
+function drawEnd(){
+  $('end').innerHTML=`<svg viewBox="0 0 200 260" aria-hidden="true">${glass(62,'ge')}</svg><h1>Deck finished!</h1><dl>${[[S.sips,'total sips'],[S.maxMiss,'most wrong in a row'],[S.maxHit,'most correct in a row']].map(x=>`<div><dt>${x[1]}</dt><dd>${x[0]}</dd></div>`).join('')}</dl><button class="main" id="replay">Play again</button>`;
+  $('replay').onclick=restart;
+}
+function restart(){S=newGame();busy=false;save();draw()}
+function draw(){
+  const end=S.step>50;
+  $('game').hidden=end;$('end').hidden=!end;
+  clearFx();scrollTo(0,0);
+  if(end)drawEnd();else drawGame();
+}
+$('ga').onclick=()=>pick('a');$('gb').onclick=()=>pick('b');
+$('again').onclick=restart;
+addEventListener('keydown',e=>{if($('game').hidden||e.repeat)return;const g=(!S.on||kind(S)==='hilo'?{ArrowUp:'a',ArrowDown:'b'}:{ArrowLeft:'a',ArrowRight:'b'})[e.key];if(g){e.preventDefault();pick(g)}});
+// giữ màn hình sáng khi chuyền máy, nơi nào không cho thì thôi
+let awake;
+async function stayOn(){try{if(!document.hidden&&(!awake||awake.released))awake=await navigator.wakeLock?.request('screen')}catch{}}
+$('stage').addEventListener('click',stayOn);
+document.addEventListener('visibilitychange',()=>{if(awake)stayOn()});
+// sessionStorage: tải lại trang thì chơi tiếp, mở mới thì ra bộ bài mới
+function boot(d){
+  const good=x=>x&&x.deck?.length===52&&'on'in x;
+  if(!good(d))try{d=JSON.parse(sessionStorage.getItem(KEY))}catch{}
+  if(good(d)&&d.step<51)S=d;
+  try{draw()}catch{restart()}
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script>
+</body>
+</html>
